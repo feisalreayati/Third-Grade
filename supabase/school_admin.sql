@@ -1,5 +1,8 @@
 -- School administration for existing Third-Grade tables.
 -- All operations are restricted to active administrator profiles.
+alter table public.profiles
+  drop constraint if exists profiles_role_check,
+  add constraint profiles_role_check check (role in ('student','teacher','admin'));
 create or replace function private.school_admin()
 returns boolean language sql stable security definer set search_path = ''
 as $$
