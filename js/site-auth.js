@@ -2,6 +2,7 @@
   'use strict';
   const db=window.supabase?.createClient('https://kjxwecacomkbyfqvnrob.supabase.co', "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqeHdlY2Fjb21rYnlmcXZucm9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMTM4MTIsImV4cCI6MjEwOTY4OTgxMn0.NHXQQsLWl2gs1tlM8jsA5U9XyeFK6k75jTFC_-_WTcU");
   let current=null, busy=false, timer=null, pending=Promise.resolve(), remoteReady=false, recovering=false;
+  window.schoolAdminContext=()=>({db,profile:current});
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const msg=e=>alert(e?.message||String(e||'خطای نامشخص'));
   function login(message=''){
@@ -77,6 +78,11 @@
     if(!current) return login();
     if(current.role==='teacher') {teacherPanel().catch(msg);return;}
     if(current.role==='admin') return onlineAdmin();
+    if(window.schoolStudentHome) return window.schoolStudentHome();
+    return window.schoolLegacyStudentHome();
+  };
+  window.schoolLegacyStudentHome=()=>{
+    if(current?.role!=='student')return;
     const n=current.username||current.nickname||'دانش‌آموز';
     D.cur=n;D.users??={};
     if(!Object.hasOwn(D.users,n)) Object.defineProperty(D.users,n,{value:{pts:0,ok:0,no:0,pr:{},log:[]},writable:true,enumerable:true,configurable:true});
