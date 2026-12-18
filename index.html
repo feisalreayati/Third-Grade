@@ -138,7 +138,7 @@ Q('spell','فیروسه‌ای','فیروزه‌ای',['فیروسه‌ای','ف
 Q('pant','دروازه‌بان','🥅',['🏊','🎨','🚌']),Q('pant','بازارچه','🛍️',['🌳','⚽','📚']),Q('pant','مسجد','🕌',['🏫','🏠','🚌']),Q('pant','بوستان','🌳',['🕌','🛍️','🥅']),Q('pant','اتوبوس','🚌',['🌳','🥅','🏫']),Q('pant','مدرسه','🏫',['🕌','🥅','🛍️'])];
 const BASE=location.href.split('#')[0],hc=()=>{const m=/^#k-([A-Za-z0-9]+)(-admin)?$/.exec(location.hash);return m?m[1].toLowerCase():''},ha=()=>location.hash=='#admin'||/^#k-[A-Za-z0-9]+-admin$/.test(location.hash),CK=hc(),SK='edu1'+(CK?'_'+CK:'');
 let D=(()=>{try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}})();
-const sv=()=>{try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}};
+const sv=()=>{try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){} window.queueOnlineProgress?.()};
 if(!D){let c=0;D={pw:'1234',cur:'',sel:[0,0,0,0],users:{},grades:[{n:'سوم دبستان',books:[{n:'فارسی سوم',ch:CH.map(([n,ls])=>({n,ls:ls.map(x=>({id:'l'+(++c),n:x,q:c==1?L1():[]}))}))}]}]}}
 let ei=0;const X=(t,rows,l=1,s='x')=>rows.map(r=>({...Q(t,r[0],r[1],r.slice(2),l,s),id:'e'+(++ei)}));
 const T='وسایل نقلیه',H='بخش‌های خانه',S='جاهای شهر',cg=(a,s)=>X('cat',a.map(([w,...r])=>['«'+w+'» جزو کدام گروه است؟',...r]),1,s),fm=w=>'کدام کلمه با «'+w+'» هم‌خانواده است؟';
@@ -264,7 +264,7 @@ function home(){BGK=null;
  av=OP(l)?GM.filter(m=>m[0]=='dict'?(DS[l.id]||[]).length>=4:(m[0]=='pic'||cnt(l,m[0])>=(m[0]=='mem'?3:1))):[],st=Object.values(u.pr).reduce((a,b)=>a+b,0),
  pc=av.length?Math.round(av.reduce((a,m)=>a+(u.pr[l.id+m[0]]||0),0)/(av.length*3)*100):0;
  h(`<div class=card><span class=own>${mas('ok',72)}</span> <b>سلام ${E(D.cur)} 👋</b> <span>⭐ ${st}</span> <span>🏅 ${u.pts}</span>
- <div class=row><button style="background:var(--r)" onclick="D.cur='';sv();home()">🚪 خروج</button><button onclick=lb()>🏆 رتبه‌ها</button><button onclick=me()>📋 عملکرد من</button></div></div>
+ <div class=row><button style="background:var(--r)" onclick="onlineLogout()">🚪 خروج</button><button onclick=lb()>🏆 رتبه‌ها</button><button onclick=me()>📋 عملکرد من</button></div></div>
  <div class=card><label>پایه<select onchange="sel(0,this.value)">${op(D.grades,0,x=>x.n)}</select></label>
  <label>کتاب<select onchange="sel(1,this.value)">${op(D.grades[g]?.books,1,x=>x.n)}</select></label>
  <label>فصل<select onchange="sel(2,this.value)">${op(D.grades[g]?.books[b]?.ch,2,x=>x.n)}</select></label>
@@ -478,6 +478,6 @@ function aln(o,s){const W=o.split(' ').filter(Boolean),O=[];W.forEach((w,k)=>{if
   else if(a>0&&e(d[a][b],d[a-1][b]+ic(O[a-1][0]))){if(O[a-1][1]>=0)bad.add(O[a-1][1]);a--}
   else{let k=a-1;while(k>=0&&O[k][1]<0)k--;if(!mk(S[b-1]))bad.add(k>=0?O[k][1]:0);b--}}
  return{W,bad}}
-const rt=()=>{if(hc()!=CK)return location.reload();ha()?adm():home()};addEventListener('hashchange',rt);rt();
+const rt=()=>{if(hc()!=CK)return location.reload();window.onlineRoute?.()};addEventListener('hashchange',rt);
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-integration.js"></script></body></html>
+<script src="js/site-auth.js"></script></body></html>
