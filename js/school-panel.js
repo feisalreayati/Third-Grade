@@ -161,6 +161,8 @@ window.schoolStudentHome=async()=>{
  mode='home';attempt='';const n=++serial;h(card('کلاس‌های من','<p>در حال دریافت…</p>'));
  try{
  const memberships=await query(db().from('class_members').select('class_id,status').eq('status','active'));
+ const available=await query(db().from('lessons').select('id').limit(1));
+ if(!available.length && window.schoolLegacyStudentHome){window.schoolLegacyStudentHome();return;}
  const ids=memberships.map(x=>x.class_id);
  classes=ids.length?await query(db().from('classes').select('id,name,grade_label').in('id',ids)):[];
  if(n!==serial)return;if(!classes.some(c=>c.id===selected))selected=classes[0]?.id||'';

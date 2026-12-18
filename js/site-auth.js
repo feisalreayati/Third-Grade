@@ -79,6 +79,10 @@
     if(current.role==='teacher') {teacherPanel().catch(msg);return;}
     if(current.role==='admin') return onlineAdmin();
     if(window.schoolStudentHome) return window.schoolStudentHome();
+    return window.schoolLegacyStudentHome();
+  };
+  window.schoolLegacyStudentHome=()=>{
+    if(current?.role!=='student')return;
     const n=current.username||current.nickname||'دانش‌آموز';
     D.cur=n;D.users??={};
     if(!Object.hasOwn(D.users,n)) Object.defineProperty(D.users,n,{value:{pts:0,ok:0,no:0,pr:{},log:[]},writable:true,enumerable:true,configurable:true});
