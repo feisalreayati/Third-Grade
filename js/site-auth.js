@@ -1,7 +1,7 @@
 (function integration(){
   'use strict';
   const db=window.supabase?.createClient('https://kjxwecacomkbyfqvnrob.supabase.co', "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqeHdlY2Fjb21rYnlmcXZucm9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxMTM4MTIsImV4cCI6MjEwOTY4OTgxMn0.NHXQQsLWl2gs1tlM8jsA5U9XyeFK6k75jTFC_-_WTcU");
-  let current=null, busy=false, timer=null, pending=Promise.resolve(), remoteReady=false;
+  let current=null, busy=false, timer=null, pending=Promise.resolve(), remoteReady=false, recovering=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const msg=e=>alert(e?.message||String(e||'خطای نامشخص'));
   function login(message=''){
@@ -10,7 +10,8 @@
       <input id="online-user" autocomplete="username" placeholder="نام کاربری دانش‌آموز یا ایمیل معلم">
       <input id="online-pass" type="password" autocomplete="current-password" placeholder="رمز عبور">
       <button style="width:100%" onclick="onlineLogin()">ورود 🚀</button>
-      <button style="width:100%;background:var(--p)" onclick="onlineRegisterPage()">ثبت‌نام دانش‌آموز ✨</button></div>`);
+      <button style="width:100%;background:var(--p)" onclick="onlineRegisterPage()">ثبت‌نام دانش‌آموز ✨</button>
+      <button style="width:100%" onclick="onlineForgot()">فراموشی رمز مدیر یا معلم</button></div>`);
   }
   async function emailFor(name){
     if(name.includes('@')) return name;
@@ -146,14 +147,57 @@
   window.onlineClasses=()=>{if(current?.role==='admin')teacherPanel().catch(msg);};
   window.onlineEdit=()=>{if(current?.role==='admin'){AD=1;ap();}};
   window.onlineShowLogin=()=>login();
+  window.onlineForgot=()=>h(`<div class="card lg"><h2>بازیابی رمز</h2>
+    <p>ایمیل حساب مدیر یا معلم را وارد کن تا لینک بازیابی ارسال شود.</p>
+    <input id="recover-email" type="email" autocomplete="email" placeholder="ایمیل حساب">
+    <button onclick="onlineSendRecovery()">ارسال لینک</button>
+    <button onclick="onlineShowLogin()">بازگشت</button></div>`);
+  window.onlineSendRecovery=async()=>{
+    if(busy)return;
+    const email=$('#recover-email')?.value.trim();
+    if(!email||!/^\S+@\S+\.\S+$/.test(email))return alert('ایمیل معتبر را وارد کن.');
+    busy=true;
+    try{
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(error)throw error;
+      login('اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.');
+    }catch(e){h(`<div class="card"><p>${esc(e.message||'ارسال لینک انجام نشد.')}</p><button onclick="onlineForgot()">تلاش دوباره</button></div>`);}
+    finally{busy=false;}
+  };
+  function recoveryPage(message=''){
+    h(`<div class="card lg"><h2>تعیین رمز جدید</h2>
+      ${message?`<p>${esc(message)}</p>`:''}
+      <input id="new-password" type="password" autocomplete="new-password" placeholder="رمز جدید">
+      <input id="confirm-password" type="password" autocomplete="new-password" placeholder="تکرار رمز جدید">
+      <button onclick="onlineFinishRecovery()">ذخیره رمز جدید</button></div>`);
+  }
+  window.onlineFinishRecovery=async()=>{
+    if(!recovering||busy)return;
+    const p=$('#new-password')?.value,q=$('#confirm-password')?.value;
+    if(!p||p.length<8||p!==q)return recoveryPage('رمز باید دست‌کم ۸ نویسه باشد و هر دو فیلد یکسان باشند.');
+    busy=true;
+    try{
+      const {error}=await db.auth.updateUser({password:p});
+      if(error)throw error;
+      recovering=false;
+      await db.auth.signOut();
+      history.replaceState(null,'',location.pathname);
+      login('رمز تغییر کرد. با رمز جدید وارد شو.');
+    }catch(e){recoveryPage(e.message||'تغییر رمز انجام نشد.');}
+    finally{busy=false;}
+  };
   window.login=()=>login();
   window.rgf=()=>onlineRegisterPage();
   window.rg=()=>onlineRegister();
   window.go=()=>onlineLogin();
   window.adm=()=>login('برای ورود مدیر، ایمیل و رمز حساب مدیر را وارد کن.');
   if(!db){login('ارتباط با سرویس ورود برقرار نشد.');return;}
+  db.auth.onAuthStateChange((event)=>{
+    if(event==='PASSWORD_RECOVERY'){recovering=true;recoveryPage();}
+  });
   db.auth.getSession().then(async r=>{
     if(r.error)throw r.error;
+    if(recovering)return;
     if(r.data.session)await enter(r.data.session.user);
     else login();
   }).catch(e=>{current=null;login(e.message||'خطا در ورود');});
